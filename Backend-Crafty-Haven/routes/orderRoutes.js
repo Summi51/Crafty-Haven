@@ -4,6 +4,7 @@ const { OrderModel } = require("../model/orderModel");
 const { CartModel } = require("../model/cartModel");
 const { authMiddleware } = require("../middleware/authMiddleware");
 const { razorpay, RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET } = require("../config/razorpay");
+const { advanceOrder, trackingFor } = require("../config/orderLifecycle");
 
 const OrderRouter = express.Router();
 
@@ -113,6 +114,7 @@ OrderRouter.post("/", authMiddleware, async (req, res) => {
       address,
       pincode,
       shippingMethod,
+      paymentMethod,
       razorpay_order_id,
       razorpay_payment_id,
       razorpay_signature,
@@ -121,19 +123,24 @@ OrderRouter.post("/", authMiddleware, async (req, res) => {
     const addressError = validateAddress({ name, phone, address, pincode });
     if (addressError) return res.status(400).json({ success: false, msg: addressError });
 
-    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
-      return res.status(400).json({ success: false, msg: "Complete Razorpay payment before placing the order" });
-    }
-    if (!verifyRazorpaySignature(razorpay_order_id, razorpay_payment_id, razorpay_signature)) {
-      return res.status(400).json({ success: false, msg: "Payment verification failed" });
+    const methodOfPay = paymentMethod === "cod" ? "cod" : "razorpay";
+    if (methodOfPay === "razorpay") {
+      if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+        return res.status(400).json({ success: false, msg: "Complete payment before placing the order" });
+      }
+      if (!verifyRazorpaySignature(razorpay_order_id, razorpay_payment_id, razorpay_signature)) {
+        return res.status(400).json({ success: false, msg: "Payment verification failed" });
+      }
     }
 
     const checkout = await loadCheckoutCart(req.user.id, shippingMethod);
     if (checkout.error) return res.status(400).json({ success: false, msg: checkout.error });
 
-    const alreadyPaid = await OrderModel.findOne({ razorpayPaymentId: razorpay_payment_id });
-    if (alreadyPaid) {
-      return res.status(200).json({ success: true, msg: "Order already placed", order: alreadyPaid });
+    if (methodOfPay === "razorpay") {
+      const alreadyPaid = await OrderModel.findOne({ razorpayPaymentId: razorpay_payment_id });
+      if (alreadyPaid) {
+        return res.status(200).json({ success: true, msg: "Order already placed", order: alreadyPaid });
+      }
     }
 
     const { cart, method, itemsTotal, shippingFee, total } = checkout;
@@ -155,29 +162,48 @@ OrderRouter.post("/", authMiddleware, async (req, res) => {
       itemsTotal,
       total,
       estimatedDelivery: addDays(SHIPPING[method].days),
-      paymentStatus: "paid",
-      paymentMethod: "razorpay",
-      razorpayOrderId: razorpay_order_id,
-      razorpayPaymentId: razorpay_payment_id,
-      razorpaySignature: razorpay_signature,
+      paymentStatus: methodOfPay === "cod" ? "pending" : "paid",
+      paymentMethod: methodOfPay,
+      razorpayOrderId: razorpay_order_id || "",
+      razorpayPaymentId: razorpay_payment_id || "",
+      razorpaySignature: razorpay_signature || "",
       status: "placed",
-      timeline: [{ status: "placed", note: "Paid with Razorpay and order placed." }],
+      timeline: [{
+        status: "placed",
+        note: methodOfPay === "cod"
+          ? "Order placed. Pay cash on delivery."
+          : "Payment received and order placed.",
+      }],
     });
 
     cart.items = [];
     await cart.save();
-    return res.status(201).json({ success: true, msg: "Payment successful. Order placed", order });
+    return res.status(201).json({
+      success: true,
+      msg: methodOfPay === "cod" ? "Order placed. Pay cash on delivery." : "Payment successful. Order placed",
+      order,
+    });
   } catch (error) {
     console.error("Place order error:", error);
     return res.status(500).json({ success: false, msg: "Failed to place order." });
   }
 });
 
+const toOrderPayload = (order) => {
+  const tracking = trackingFor(order);
+  return {
+    ...order.toObject(),
+    tracking,
+    displayStatus: tracking.displayStatus,
+  };
+};
+
 // GET /api/orders  -> only this user's orders
 OrderRouter.get("/", authMiddleware, async (req, res) => {
   try {
     const orders = await OrderModel.find({ userId: req.user.id }).sort({ createdAt: -1 });
-    return res.status(200).json({ success: true, orders });
+    for (const order of orders) await advanceOrder(order);
+    return res.status(200).json({ success: true, orders: orders.map(toOrderPayload) });
   } catch (error) {
     console.error("List orders error:", error);
     return res.status(500).json({ success: false, msg: "Failed to fetch orders." });
@@ -189,7 +215,8 @@ OrderRouter.get("/:orderId", authMiddleware, async (req, res) => {
   try {
     const order = await ownOrder(req.params.orderId, req.user.id);
     if (!order) return res.status(404).json({ success: false, msg: "Order not found" });
-    return res.status(200).json({ success: true, order });
+    await advanceOrder(order);
+    return res.status(200).json({ success: true, order: toOrderPayload(order) });
   } catch (error) {
     console.error("Get order error:", error);
     return res.status(500).json({ success: false, msg: "Failed to fetch order." });
@@ -211,7 +238,7 @@ OrderRouter.patch("/:orderId/cancel", authMiddleware, async (req, res) => {
     order.cancelReason = req.body.reason || "Cancelled by customer";
     order.timeline.push({ status: "cancelled", note: order.cancelReason });
     await order.save();
-    return res.status(200).json({ success: true, msg: "Order cancelled", order });
+    return res.status(200).json({ success: true, msg: "Order cancelled", order: toOrderPayload(order) });
   } catch (error) {
     console.error("Cancel order error:", error);
     return res.status(500).json({ success: false, msg: "Failed to cancel order." });
@@ -229,16 +256,16 @@ OrderRouter.patch("/:orderId/refund", authMiddleware, async (req, res) => {
     if (order.paymentStatus === "refunded") {
       return res.status(400).json({ success: false, msg: "Refund already completed" });
     }
-    if (order.paymentStatus !== "paid") {
-      return res.status(400).json({ success: false, msg: "Refund is available only for paid orders." });
+    if (order.paymentMethod === "cod" || order.paymentStatus !== "paid") {
+      return res.status(400).json({ success: false, msg: "Refund is available only for paid online orders." });
     }
     order.paymentStatus = "refund_requested";
     order.timeline.push({
       status: "refund_requested",
-      note: req.body.reason || "Refund requested for Razorpay payment.",
+      note: req.body.reason || "Refund requested for the original payment.",
     });
     await order.save();
-    return res.status(200).json({ success: true, msg: "Refund requested", order });
+    return res.status(200).json({ success: true, msg: "Refund requested", order: toOrderPayload(order) });
   } catch (error) {
     console.error("Refund order error:", error);
     return res.status(500).json({ success: false, msg: "Failed to request refund." });

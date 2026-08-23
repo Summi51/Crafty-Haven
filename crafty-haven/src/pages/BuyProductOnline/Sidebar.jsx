@@ -1,19 +1,24 @@
 import { Box, Button, Flex, Select, Text } from "@chakra-ui/react";
 import React, { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+
+const RATINGS = ["2.5", "3.5", "4.5"];
+
 const Sidebar = () => {
-  const [searchSort, setSearchSort] = useSearchParams();
-  const [sort, setSort] = useState(searchSort.get("sort") || "");
-  const [filter, setFilter] = useState("");
-  const [rating, setRating] = useState([]);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [sort, setSort] = useState(searchParams.get("order") || searchParams.get("sort") || "asc");
+  const [filter, setFilter] = useState(searchParams.get("category") || "");
+  const [rating, setRating] = useState(searchParams.get("rating") || "");
 
   useEffect(() => {
-    let params = {};
-    sort && (params.order = sort);
-    filter && (params.category = filter);
-    rating.length > 0 && (params.rating = rating.join(","));
-    setSearchSort(params);
-  }, [sort, filter, rating]);
+    const params = { order: sort || "asc" };
+    if (filter) params.category = filter;
+    if (rating) params.rating = rating;
+    const next = new URLSearchParams(params).toString();
+    if (searchParams.toString() !== next) {
+      setSearchParams(params, { replace: true });
+    }
+  }, [sort, filter, rating, searchParams, setSearchParams]);
 
   return (
     <Box
@@ -30,12 +35,12 @@ const Sidebar = () => {
           Sort by Price
         </Text>
         <Select
+          value={sort}
           onChange={(e) => setSort(e.target.value)}
           colorScheme="teal"
           variant="outline"
           border={"1px solid teal"}
         >
-          {/* <option value="">Sort by price</option> */}
           <option value="asc">Low To High</option>
           <option value="desc">High To Low</option>
         </Select>
@@ -87,32 +92,17 @@ const Sidebar = () => {
           Filter by Rating
         </Text>
         <Flex wrap="wrap" gap={2}>
-          <Button
-            onClick={() => setRating(["2.5"])}
-            size="sm"
-            colorScheme="teal"
-            variant="outline"
-            mr={2}
-          >
-            2.5
-          </Button>
-          <Button
-            onClick={() => setRating(["3.5"])}
-            size="sm"
-            colorScheme="teal"
-            variant="outline"
-            mr={2}
-          >
-            3.5
-          </Button>
-          <Button
-            onClick={() => setRating(["4.5"])}
-            size="sm"
-            colorScheme="teal"
-            variant="outline"
-          >
-            4.5
-          </Button>
+          {RATINGS.map((value) => (
+            <Button
+              key={value}
+              onClick={() => setRating((prev) => (prev === value ? "" : value))}
+              size="sm"
+              colorScheme="teal"
+              variant={rating === value ? "solid" : "outline"}
+            >
+              {value}+
+            </Button>
+          ))}
         </Flex>
       </Box>
     </Box>

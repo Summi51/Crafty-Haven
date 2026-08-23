@@ -1,6 +1,6 @@
 import { Box, Button, Flex, Image, Text } from "@chakra-ui/react";
 import axios from "axios";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
 const MainProduct = () => {
@@ -8,34 +8,34 @@ const MainProduct = () => {
   const [searchParams] = useSearchParams();
   const location = useLocation();
   const [page, setPage] = useState(1);
+  const lastSearch = useRef("");
   const navigate = useNavigate();
 
   useEffect(() => {
-    const funProduct = (page) => {
-      let obj = {
+    const category = searchParams.get("category") || "";
+    const rating = searchParams.get("rating") || "";
+    const order = searchParams.get("order") || searchParams.get("sort") || "asc";
+    const currentSearch = location.search;
+    const pageToFetch = lastSearch.current !== currentSearch ? 1 : page;
+    lastSearch.current = currentSearch;
+    if (pageToFetch !== page) {
+      setPage(1);
+    }
+
+    axios
+      .get("http://localhost:8080/api/products", {
         params: {
-          rating: searchParams.getAll("rating") || [],
-          //  category: searchParams.get("category") &&  searchParams.get("category")  || "",
-          // _sort: "price",
-          _order: searchParams.get("order"),
+          _limit: 6,
+          _page: pageToFetch,
+          _sort: "price",
+          _order: order,
+          ...(category ? { category } : {}),
+          ...(rating ? { rating } : {}),
         },
-      };
-      searchParams.get("category") &&
-        (obj.params.category = searchParams.get("category"));
-      searchParams.get("sort") && (obj.params._sort = "price");
-      axios
-        .get(
-          `http://localhost:8080/api/products?_limit=4&_page=${page}`,
-          obj
-        )
-        .then((res) => {
-          setpro(res.data);
-         
-        })
-        .catch((err) => console.log(err));
-    };
-    funProduct(page);
-  }, [location.search, page]);
+      })
+      .then((res) => setpro(Array.isArray(res.data) ? res.data : []))
+      .catch((err) => console.log(err));
+  }, [location.search, page, searchParams]);
 
   return (
     <Box>
@@ -50,6 +50,11 @@ const MainProduct = () => {
         mt={{ base: 4, lg: "50px" }}
         mb={"50px"}
       >
+        {!pro.length && (
+          <Text gridColumn="1 / -1" color="gray.500" textAlign="center" py={10}>
+            No products match this filter.
+          </Text>
+        )}
         {pro.map((item) => (
           <Box
             key={item.id}
@@ -63,7 +68,11 @@ const MainProduct = () => {
             _hover={{ transform: { md: "scale(1.03)" } }}
           >
             <Image
-              src={item.img}
+              src={
+                /ytimg\.com|i\.ytimg|maxresdefault|hqdefault/i.test(item.img || "")
+                  ? "https://images.unsplash.com/photo-1452860606245-08befc0ff44b?auto=format&fit=crop&w=800&q=80"
+                  : item.img
+              }
               alt={item.desc || "product"}
               mb={2}
               w="100%"
@@ -72,6 +81,11 @@ const MainProduct = () => {
               borderRadius="md"
               loading="lazy"
               decoding="async"
+              onError={(event) => {
+                event.currentTarget.onerror = null;
+                event.currentTarget.src =
+                  "https://images.unsplash.com/photo-1452860606245-08befc0ff44b?auto=format&fit=crop&w=800&q=80";
+              }}
             />
             <Text fontSize={{ base: "md", md: "lg" }} fontWeight="bold" mb={2} noOfLines={2}>
               {item.desc}
@@ -123,7 +137,7 @@ const MainProduct = () => {
           size="sm"
           _hover={{ bgColor: "teal.500", color: "white" }}
           onClick={() => setPage(page + 1)}
-          isDisabled={page===5}
+          isDisabled={pro.length < 6}
         >
           Next
         </Button>

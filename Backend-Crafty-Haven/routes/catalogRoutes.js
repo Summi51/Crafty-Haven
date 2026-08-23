@@ -2,6 +2,7 @@ const express = require("express");
 const { ProductModel } = require("../model/productModel");
 const { CraftyModel } = require("../model/craftyModel");
 const { CraftBlogModel } = require("../model/craftBlogModel");
+const { DrawingBlogModel } = require("../model/drawingBlogModel");
 
 const CatalogRouter = express.Router();
 
@@ -21,13 +22,13 @@ CatalogRouter.get("/products", async (req, res) => {
     const page = toNumber(req.query._page || req.query.page, 1);
     const limit = toNumber(req.query._limit || req.query.limit, 20);
     const filter = {};
-    if (req.query.category) filter.category = req.query.category;
+    const category = String(req.query.category || "").trim().toLowerCase();
+    if (category === "art" || category === "craft") {
+      filter.category = category;
+    }
     if (req.query.rating) {
-      const ratings = String(req.query.rating)
-        .split(",")
-        .map(Number)
-        .filter((value) => Number.isFinite(value));
-      if (ratings.length) filter.rating = { $in: ratings };
+      const minRating = Number(String(req.query.rating).split(",")[0]);
+      if (Number.isFinite(minRating)) filter.rating = { $gte: minRating };
     }
 
     const sort = {};
@@ -97,6 +98,27 @@ CatalogRouter.get("/craftblogs/:id", async (req, res) => {
   } catch (error) {
     console.error("Get craftblog error:", error);
     return res.status(500).json({ success: false, msg: "Failed to fetch blog." });
+  }
+});
+
+CatalogRouter.get("/drawingblogs", async (_req, res) => {
+  try {
+    const items = await DrawingBlogModel.find().sort({ id: 1 }).lean();
+    return res.status(200).json(items);
+  } catch (error) {
+    console.error("Get drawingblogs error:", error);
+    return res.status(500).json({ success: false, msg: "Failed to fetch drawing blogs." });
+  }
+});
+
+CatalogRouter.get("/drawingblogs/:id", async (req, res) => {
+  try {
+    const item = await findByNumericId(DrawingBlogModel, req.params.id);
+    if (!item) return res.status(404).json({ success: false, msg: "Drawing blog not found" });
+    return res.status(200).json(item);
+  } catch (error) {
+    console.error("Get drawingblog error:", error);
+    return res.status(500).json({ success: false, msg: "Failed to fetch drawing blog." });
   }
 });
 

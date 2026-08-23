@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Upload this XML into Zealoop knowledge (free plan).
+  Free plan can only answer from this text. It cannot log in, open My Orders,
+  cancel, or refund. Always tell the customer to use the website buttons.
+-->
+<zealoopKnowledge site="Crafty Haven">
+  <agentRules>
+    <rule>You cannot see a customer's real order. Never invent an order id, status, or refund.</rule>
+    <rule>You cannot cancel or refund. Guide them to My Orders on Crafty Haven.</rule>
+    <rule>Ask for order id only to help them find it on the site. You still cannot look it up.</rule>
+  </agentRules>
+
+  <howToUseSite>
+    <step>Login, then open My Orders.</step>
+    <step>Each card shows status as text above a clean product image. No badge on the photo.</step>
+    <step>If an order was delivered and then refunded, two cards appear: Delivered, then Refund completed.</step>
+    <step>Open a card to see the timeline and Cancel / Request refund buttons.</step>
+  </howToUseSite>
+
+  <qa>
+    <item>
+      <q>Where is my order?</q>
+      <a>Open My Orders after login. Status is the line above the product: Order placed, Confirmed, Packed, On the way, Arriving today, or Delivered on a date. Click the card for the full timeline.</a>
+    </item>
+    <item>
+      <q>Cancel my order</q>
+      <a>I cannot cancel it here. Open My Orders, open the order, tap Cancel order. Cancel works only until Packed. After Shipped or Out for delivery, cancel is blocked.</a>
+    </item>
+    <item>
+      <q>Please refund</q>
+      <a>I cannot refund here. Open the order after it is Cancelled or Delivered, then tap Request refund. Online / Razorpay paid orders only. COD has no online refund. Demo refund completes in about 2 minutes and then a second card says Refund completed.</a>
+    </item>
+    <item>
+      <q>Was my refund done?</q>
+      <a>On My Orders, look for a second card that says Refund completed. Refund in progress means it is still processing. Delivered and refund stay as two separate cards.</a>
+    </item>
+    <item>
+      <q>Can I refund COD?</q>
+      <a>No. Refund is only for paid online orders after cancel or delivery.</a>
+    </item>
+  </qa>
+</zealoopKnowledge>

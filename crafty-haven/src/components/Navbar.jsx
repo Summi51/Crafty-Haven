@@ -1,5 +1,11 @@
 import { MoonIcon, Search2Icon, SunIcon } from "@chakra-ui/icons";
 import {
+  AlertDialog,
+  AlertDialogBody,
+  AlertDialogContent,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogOverlay,
   Box,
   Button,
   Drawer,
@@ -12,50 +18,81 @@ import {
   Image,
   Input,
   Link,
+  ModalCloseButton,
+  Text,
   useColorMode,
   useDisclosure,
+  useToast,
 } from "@chakra-ui/react";
-import React, { useState , useEffect} from "react";
+import React, { useRef, useState, useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import { AiOutlineMenu } from "react-icons/ai";
 import CraftyHaven from "../Image/CraftyHaven.png";
 import { useCart } from "./Context/CartContext";
 const Navbar = () => {
+  const location = useLocation();
   const { isOpen, onOpen, onClose } = useDisclosure();
+  const {
+    isOpen: isLogoutOpen,
+    onOpen: onLogoutOpen,
+    onClose: onLogoutClose,
+  } = useDisclosure();
+  const cancelRef = useRef();
+  const toast = useToast();
   const [placement, setPlacement] = useState("left");
   const { colorMode, toggleColorMode } = useColorMode();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
   const { count, clearLocalCart } = useCart();
 
+  const readAdmin = () => {
+    try {
+      return JSON.parse(localStorage.getItem("user") || "null")?.role === "admin";
+    } catch {
+      return false;
+    }
+  };
 
   useEffect(() => {
-    // Check the token on initial render
-    const token = localStorage.getItem("token");
-    setIsAuthenticated(!!token);
-
-    // Listen for changes in localStorage
-    const handleStorageChange = () => {
-      const updatedToken = localStorage.getItem("token");
-      setIsAuthenticated(!!updatedToken);
+    const syncAuth = () => {
+      setIsAuthenticated(!!localStorage.getItem("token"));
+      setIsAdmin(readAdmin());
     };
 
-    window.addEventListener("storage", handleStorageChange);
+    syncAuth();
+    window.addEventListener("storage", syncAuth);
+    window.addEventListener("auth-changed", syncAuth);
     return () => {
-      window.removeEventListener("storage", handleStorageChange);
+      window.removeEventListener("storage", syncAuth);
+      window.removeEventListener("auth-changed", syncAuth);
     };
-  }, []);
+  }, [location.pathname]);
 
   const handleAuthToggle = () => {
     if (isAuthenticated) {
-      // Logout logic
-      localStorage.removeItem("token");
-      localStorage.removeItem("user");
-      clearLocalCart();
-      alert("You have been logged out.");
-      setIsAuthenticated(false);
-    } else {
-      // Redirect to login page
-      window.location.href = "/login";
+      onLogoutOpen();
+      return;
     }
+    window.location.href = "/login";
+  };
+
+  const confirmLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    clearLocalCart();
+    setIsAuthenticated(false);
+    window.dispatchEvent(new Event("auth-changed"));
+    onLogoutClose();
+    toast({
+      duration: 3000,
+      position: "top-right",
+      render: () => (
+        <Box color="white" p={4} bg="#7F508B" borderRadius="md" boxShadow="xl">
+          <Text fontWeight="bold" fontSize="md">Logged out</Text>
+          <Text fontSize="sm" mt={1}>You have been signed out successfully.</Text>
+        </Box>
+      ),
+    });
   };
     
 
@@ -216,6 +253,11 @@ const Navbar = () => {
                     </Link>
                   </Box>
                   <Box mb={"20px"}>
+                    <Link href="/faq" color={"#8C67E6"} fontWeight={"medium"}>
+                      FAQ
+                    </Link>
+                  </Box>
+                  <Box mb={"20px"}>
                     <Link href="/cart" color={"#8C67E6"} fontWeight={"medium"}>
                       Cart{count > 0 ? ` (${count})` : ""}
                     </Link>
@@ -225,6 +267,13 @@ const Navbar = () => {
                       Orders
                     </Link>
                   </Box>
+                  {isAdmin && (
+                    <Box mb={"20px"}>
+                      <Link href="/admin" color={"#8C67E6"} fontWeight={"medium"}>
+                        Admin
+                      </Link>
+                    </Box>
+                  )}
                   {/* <Box mb={"6px"}>
                     <MdLightMode color="gray" />
                   </Box> */}
@@ -287,6 +336,14 @@ const Navbar = () => {
             </Link>
           </Box>
 
+          {isAdmin && (
+            <Box pt="20px" display={["none", "none", "block", "block"]}>
+              <Link href="/admin" color={"#8C67E6"} fontWeight={"medium"}>
+                Admin
+              </Link>
+            </Box>
+          )}
+
           <Box display={["none", "none", "block", "block"]}>
             <Flex>
               <Input
@@ -314,6 +371,33 @@ const Navbar = () => {
 
         </Flex>
       </Box>
+
+      <AlertDialog
+        isOpen={isLogoutOpen}
+        leastDestructiveRef={cancelRef}
+        onClose={onLogoutClose}
+        isCentered
+      >
+        <AlertDialogOverlay bg="blackAlpha.400">
+          <AlertDialogContent mx={4} borderRadius="lg">
+            <ModalCloseButton />
+            <AlertDialogHeader fontSize="lg" fontWeight="bold" color="#7F508B" pr={12}>
+              Log out?
+            </AlertDialogHeader>
+            <AlertDialogBody color="#434343">
+              You will be signed out of Crafty Haven. You can cancel if you want to stay logged in.
+            </AlertDialogBody>
+            <AlertDialogFooter>
+              <Button ref={cancelRef} onClick={onLogoutClose} variant="outline">
+                Cancel
+              </Button>
+              <Button background="#8C67E6" color="white" onClick={confirmLogout} ml={3} _hover={{ background: "#7F508B" }}>
+                Logout
+              </Button>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialogOverlay>
+      </AlertDialog>
     </>
   );
 };

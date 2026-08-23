@@ -4,8 +4,8 @@ import React from "react";
 const collections = [
   "https://i.ytimg.com/vi/-ZKzfLTTdU8/maxresdefault.jpg",
   "https://diyjoy.com/wp-content/uploads/2020/01/paper-rose-mobile-1.jpg",
-  "https://popitout.in/cdn/shop/products/1_6_9a1ff9a0-5684-4293-831c-9ff85ce6e059.jpg?v=1639656601",
-  "https://gingercup.com/blog/wp-content/uploads/2018/04/coffee-cup-art.jpg",
+  "https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=900&q=80",
+  "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=900&q=80",
   "https://diyjoy.com/wp-content/uploads/2021/04/paint-wine-bottle-1.jpg",
   "https://i.pinimg.com/736x/75/e8/23/75e823578e82d1e6496fe8c67c8ac9d2.jpg",
 ];

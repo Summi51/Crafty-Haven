@@ -1,6 +1,6 @@
-import { Box, Link, Text } from "@chakra-ui/react";
+import { Box, Text } from "@chakra-ui/react";
 import axios from "axios";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import GetCardHome from "./GetCardHome";
 
 const Getdatahome = () => {
@@ -36,6 +36,7 @@ const Getdatahome = () => {
           return (
             <GetCardHome
               key={item.id}
+              id={item.id}
               img={item.img}
               desc={item.desc}
               link={`/gethome/${item.id}`}

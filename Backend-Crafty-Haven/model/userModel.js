@@ -21,10 +21,11 @@ const userSchema = new mongoose.Schema(
       required: [true, "Name is required"],
       trim: true,
     },
-    // createdAt: {
-    //   type: Date,
-    //   default: Date.now,
-    // },
+    role: {
+      type: String,
+      enum: ["user", "admin"],
+      default: "user",
+    },
   },
   { versionKey: false }
 );

@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
+import { ViewIcon, ViewOffIcon } from "@chakra-ui/icons";
 import {
   Box,
   Flex,
@@ -15,6 +16,7 @@ import {
   Image,
   InputGroup,
   InputRightElement,
+  IconButton,
   Checkbox,
   useToast
 } from "@chakra-ui/react";
@@ -29,22 +31,25 @@ const MailIcon = () => (
   </svg>
 );
 
-const LockIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-  </svg>
-);
-
 const Login = () => {
   const [formData, setFormData] = useState({
     email: "",
     password: "",
   });
+  const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
   const navigate = useNavigate();
   const [message, setMessage] = useState("");
   const toast = useToast();
   const { loadCart } = useCart();
+
+  useEffect(() => {
+    const savedEmail = localStorage.getItem("rememberedEmail");
+    if (savedEmail) {
+      setFormData((prev) => ({ ...prev, email: savedEmail }));
+      setRememberMe(true);
+    }
+  }, []);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -61,21 +66,43 @@ const Login = () => {
       if (response.data.user) {
         localStorage.setItem("user", JSON.stringify(response.data.user));
       }
+      if (rememberMe) {
+        localStorage.setItem("rememberedEmail", formData.email);
+      } else {
+        localStorage.removeItem("rememberedEmail");
+      }
+      window.dispatchEvent(new Event("auth-changed"));
       await loadCart();
       setMessage("Login successful!");
+      const userName = response.data.user?.name;
       toast({
-        duration: 3000,
+        duration: 3500,
         position: "top-right",
+        isClosable: true,
         render: () => (
           <Box color="white" p={4} bg="#7F508B" borderRadius="md" boxShadow="xl">
-            <Text fontWeight="bold" fontSize="md">Login successful!</Text>
-            <Text fontSize="sm" mt={1}>You have successfully logged in.</Text>
+            <Text fontWeight="bold" fontSize="md">Login successful</Text>
+            <Text fontSize="sm" mt={1}>
+              {userName ? `Welcome back, ${userName}.` : "You are now signed in."}
+            </Text>
           </Box>
         ),
       });
-      navigate('/');
+      navigate(response.data.user?.role === "admin" ? "/admin" : "/");
     } catch (error) {
-      setMessage(error.response?.data?.msg || "Login failed!");
+      const errorMsg = error.response?.data?.msg || "Login failed!";
+      setMessage(errorMsg);
+      toast({
+        duration: 3500,
+        position: "top-right",
+        isClosable: true,
+        render: () => (
+          <Box color="white" p={4} bg="#C53030" borderRadius="md" boxShadow="xl">
+            <Text fontWeight="bold" fontSize="md">Login failed</Text>
+            <Text fontSize="sm" mt={1}>{errorMsg}</Text>
+          </Box>
+        ),
+      });
     }
   };
 
@@ -143,7 +170,7 @@ const Login = () => {
             <FormControl isRequired>
               <InputGroup>
                 <Input
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   name="password"
                   placeholder="Password"
                   value={formData.password}
@@ -158,18 +185,29 @@ const Login = () => {
                   _focus={{ borderColor: "#7F508B", boxShadow: "0 0 0 1px #7F508B", bg: "whiteAlpha.600" }}
                   py={6}
                   px={6}
+                  pr={12}
                   fontWeight="medium"
                 />
-                <InputRightElement h="100%" pr={4} color="#7F508B">
-                  <LockIcon />
+                <InputRightElement h="100%" pr={3} color="#7F508B">
+                  <IconButton
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    icon={showPassword ? <ViewOffIcon /> : <ViewIcon />}
+                    variant="ghost"
+                    size="sm"
+                    color="#7F508B"
+                    _hover={{ bg: "whiteAlpha.500" }}
+                    onClick={() => setShowPassword((prev) => !prev)}
+                  />
                 </InputRightElement>
               </InputGroup>
             </FormControl>
 
             <HStack w="full" justify="space-between" fontSize="sm" color="#7F508B" pt={2}>
-              <Checkbox 
-                colorScheme="purple" 
-                borderColor="#7F508B" 
+              <Checkbox
+                isChecked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                colorScheme="purple"
+                borderColor="#7F508B"
                 sx={{ '.chakra-checkbox__control': { borderColor: '#7F508B', bg: 'whiteAlpha.400' } }}
                 fontWeight="medium"
               >

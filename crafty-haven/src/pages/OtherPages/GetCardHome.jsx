@@ -1,7 +1,21 @@
 import { Box, Image, Link, Text } from "@chakra-ui/react";
 import React from "react";
 
-const GetCardHome = ({ img, blog, desc, link }) => {
+const CRAFT_FALLBACKS = [
+  "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=900&q=80",
+  "https://images.unsplash.com/photo-1452860606245-08befc0ff44b?auto=format&fit=crop&w=900&q=80",
+  "https://images.unsplash.com/photo-1460661411761-c3af7d3f4e37?auto=format&fit=crop&w=900&q=80",
+  "https://images.unsplash.com/photo-1493106819501-66d381c466f1?auto=format&fit=crop&w=900&q=80",
+];
+
+const isBrokenSrc = (src) =>
+  !src || /ytimg\.com|i\.ytimg|maxresdefault|hqdefault/i.test(src);
+
+const GetCardHome = ({ img, blog, desc, link, id = 0 }) => {
+  const src = isBrokenSrc(img)
+    ? CRAFT_FALLBACKS[Number(id) % CRAFT_FALLBACKS.length]
+    : img;
+
   return (
     <Box
       borderRadius="lg"
@@ -17,10 +31,14 @@ const GetCardHome = ({ img, blog, desc, link }) => {
           maxH="280px"
           objectFit="cover"
           m="auto"
-          src={img}
+          src={src}
           alt={desc || "craft"}
           loading="lazy"
           decoding="async"
+          onError={(event) => {
+            event.currentTarget.onerror = null;
+            event.currentTarget.src = CRAFT_FALLBACKS[0];
+          }}
         />
       </Box>
 

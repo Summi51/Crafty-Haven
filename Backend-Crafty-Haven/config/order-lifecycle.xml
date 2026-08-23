@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Crafty Haven order lifecycle.
+  Backend reads this file to move orders: placed -> delivered, and to finish refunds.
+  Change afterMinutes to slow down or speed up the demo. Refresh the order page to see updates.
+-->
+<orderLifecycle>
+  <schedule method="standard">
+    <step status="placed" afterMinutes="0" note="Payment received and order placed." />
+    <step status="confirmed" afterMinutes="1" note="Seller confirmed your order." />
+    <step status="packed" afterMinutes="2" note="Items packed and ready to ship." />
+    <step status="shipped" afterMinutes="3" note="Order handed to the courier." />
+    <step status="out_for_delivery" afterMinutes="4" note="Courier is out for delivery." />
+    <step status="delivered" afterMinutes="5" note="Order delivered." />
+  </schedule>
+
+  <schedule method="express">
+    <step status="placed" afterMinutes="0" note="Payment received and order placed." />
+    <step status="confirmed" afterMinutes="0.5" note="Seller confirmed your express order." />
+    <step status="packed" afterMinutes="1" note="Items packed for express shipping." />
+    <step status="shipped" afterMinutes="1.5" note="Express shipment handed to the courier." />
+    <step status="out_for_delivery" afterMinutes="2" note="Courier is out for delivery." />
+    <step status="delivered" afterMinutes="2.5" note="Express order delivered." />
+  </schedule>
+
+  <refund afterMinutes="2" note="Refund completed to the original payment method." />
+
+  <rules>
+    <cancel allowedUntil="packed" />
+    <refundAvailable after="cancelled,delivered" />
+  </rules>
+</orderLifecycle>

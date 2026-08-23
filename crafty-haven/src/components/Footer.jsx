@@ -19,31 +19,31 @@ const Footer = () => {
       </SimpleGrid>
 
       <SimpleGrid columns={[1, 2, 3, 4]} pt={"30px"}>
-        <Link href="About Us">About Us</Link>
-        <Link href="Content Reader">Content Reader</Link>
-        <Link href="Blog">Blog</Link>
-        <Link href=" Twitter"> Twitter</Link>
+        <Link href="/about">About Us</Link>
+        <Link href="/product">Handmade Shop</Link>
+        <Link href="/craftblog">Craft Blogs</Link>
+        <Link href="https://twitter.com" isExternal>Twitter</Link>
       </SimpleGrid>
 
       <SimpleGrid columns={[1, 2, 3, 4]} pt={"10px"}>
-        <Link href="Our Data">Our Data</Link>
-        <Link href="Brand Monitoring">Brand Monitoring</Link>
-        <Link href="Video Tutorials">Video Tutorials</Link>
-        <Link href="Facebook">Facebook</Link>
+        <Link href="/contact">Contact</Link>
+        <Link href="/orders">Track Orders</Link>
+        <Link href="/drawblog">Drawing Blogs</Link>
+        <Link href="https://facebook.com" isExternal>Facebook</Link>
       </SimpleGrid>
 
       <SimpleGrid columns={[1, 2, 3, 4]} pt={"10px"}>
-        <Link href="Careers ">Careers</Link>
-        <Link href="Media Contact Database">Media Contact Database</Link>
-        <Link href="Product Development Blog">Product Development Blog</Link>
-        <Link href="Instagram">Instagram</Link>
+        <Link href="/faq">FAQ</Link>
+        <Link href="/cart">Cart</Link>
+        <Link href="/signup">Create Account</Link>
+        <Link href="https://instagram.com" isExternal>Instagram</Link>
       </SimpleGrid>
 
       <SimpleGrid columns={[1, 2, 3, 4]} pt={"10px"}>
-        <Link href="Customers">Customers</Link>
-        <Link href="Publisher">Publisher</Link>
-        <Link href="Knowledge Base">Knowledge Base</Link>
-        <Link href="Pinterest">Pinterest</Link>
+        <Link href="mailto:hello@craftyhaven.com">hello@craftyhaven.com</Link>
+        <Link href={`https://wa.me/919876543210`} isExternal>WhatsApp Support</Link>
+        <Link href="/login">Login</Link>
+        <Link href="https://pinterest.com" isExternal>Pinterest</Link>
       </SimpleGrid>
 
       <SimpleGrid columns={[1, 2, 3, 4]} pt={"15px"}>

@@ -8,7 +8,7 @@ const AuthRouter = express.Router();
 // Register new user
 AuthRouter.post("/register", async (req, res) => {
   try {
-    const { email, password, name, role } = req.body;
+    const { email, password, name } = req.body;
 
     // Validate required fields
     if (!email || !password || !name) {
@@ -44,8 +44,8 @@ AuthRouter.post("/register", async (req, res) => {
       });
     }
 
-    // Create new user
-    const user = new UserModel({ email, password, name, role: role || "employee" });
+    // Public signup is always a shop user. Admin is created only via seed/script.
+    const user = new UserModel({ email, password, name, role: "user" });
     await user.save();
 
     res.status(201).json({
@@ -133,7 +133,7 @@ AuthRouter.post("/login", async (req, res) => {
 
     // Generate JWT token
     const token = jwt.sign(
-      { id: user._id, email: user.email, name: user.name },
+      { id: user._id, email: user.email, name: user.name, role: user.role || "user" },
       process.env.JWT_SECRET,
       { expiresIn: "24h" }
     );
@@ -146,6 +146,7 @@ AuthRouter.post("/login", async (req, res) => {
         id: user._id,
         email: user.email,
         name: user.name,
+        role: user.role || "user",
       },
     });
   } catch (error) {
@@ -182,6 +183,7 @@ AuthRouter.get("/profile", authMiddleware, async (req, res) => {
         id: user._id,
         email: user.email,
         name: user.name,
+        role: user.role || "user",
       },
     });
   } catch (error) {

@@ -8,13 +8,13 @@
     },
     {
       "id": 2,
-      "img": "https://i.ytimg.com/vi/3bySyzxcpe4/maxresdefault.jpg",
+      "img": "https://images.unsplash.com/photo-1452860606245-08befc0ff44b?auto=format&fit=crop&w=900&q=80",
       "desc": "The Renaissance of Handmade Crafts:",
       "blog": "In an age dominated by technology and mass production, we witness a renaissance of handmade crafts. Discover how artisans around the world are reviving ancient techniques, embracing sustainability, and rekindling the appreciation for unique, handcrafted pieces that bear the mark of human touch."
     },
     {
       "id": 3,
-      "img": "https://i.ytimg.com/vi/0jDCK_RHQuI/maxresdefault.jpg",
+      "img": "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=900&q=80",
       "desc": "Art Therapy: Healing through Creativity:",
       "blog": "Beyond aesthetics, art and craft play a profound role in healing and self-discovery. Explore the therapeutic benefits of creative expression and how art therapy has become a transformative tool for individuals facing emotional challenges and seeking personal growth."
     },
@@ -50,7 +50,7 @@
     },
     {
       "id": 9,
-      "img": "https://i.ytimg.com/vi/rGItayuY39E/hqdefault.jpg",
+      "img": "https://images.unsplash.com/photo-1460661411761-c3af7d3f4e37?auto=format&fit=crop&w=900&q=80",
       "desc": "Mastering the Folds: The Beauty of Simplicity:",
       "blog": "Discover the elegance of simple folds that give rise to complex and intricate designs. Learn about the basic folds and their role in shaping various origami creations, from delicate animals to mesmerizing geometric shapes."
     },
@@ -455,7 +455,7 @@
     },
     {
       "id": 2,
-      "img": "https://i.ytimg.com/vi/3bySyzxcpe4/maxresdefault.jpg",
+      "img": "https://images.unsplash.com/photo-1452860606245-08befc0ff44b?auto=format&fit=crop&w=900&q=80",
       "desc": "The Renaissance of Handmade Crafts:",
       "price": 545,
       "rating": 3.5,
@@ -479,7 +479,7 @@
     },
     {
       "id": 5,
-      "img": "https://i.ytimg.com/vi/0jDCK_RHQuI/maxresdefault.jpg",
+      "img": "https://images.unsplash.com/photo-1578301978018-3005759f48f7?auto=format&fit=crop&w=900&q=80",
       "desc": "DIY Crafts: Embracing Creativity at Home:",
       "price": 235,
       "rating": 3.5,
@@ -487,7 +487,7 @@
     },
     {
       "id": 6,
-      "img": "https://i.ytimg.com/vi/xJPuXKxuN0c/maxresdefault.jpg",
+      "img": "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=900&q=80",
       "desc": "Preserving Traditional Crafts in a Modern World:",
       "price": 435,
       "rating": 4.5,
@@ -495,7 +495,7 @@
     },
     {
       "id": 7,
-      "img": "https://i.ytimg.com/vi/MrzXcqrNNow/maxresdefault.jpg",
+      "img": "https://images.unsplash.com/photo-1459411552884-841db9b3cc2a?auto=format&fit=crop&w=900&q=80",
       "desc": "Art and Craft in Education: Nurturing Young Minds:",
       "price": 465,
       "rating": 4.5,
@@ -543,7 +543,7 @@
     },
     {
       "id": 13,
-      "img": "https://i.ytimg.com/vi/Jg-ZSi32vOQ/mqdefault.jpg",
+      "img": "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&w=900&q=80",
       "desc": "Origami in Space: Unfolding the Possibilities:",
       "price": 365,
       "rating": 4.5,
@@ -603,6 +603,86 @@
       "desc": "Origami and Storytelling: Folding Tales of Myth and Fantasy: Slime",
       "price": 945,
       "rating": 4.5,
+      "category":"craft"
+    },
+    {
+      "id": 21,
+      "img": "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=900&q=80",
+      "desc": "Hand-Painted Ceramic Planters",
+      "price": 499,
+      "rating": 4.5,
+      "category":"art"
+    },
+    {
+      "id": 22,
+      "img": "https://images.unsplash.com/photo-1452860606245-08befc0ff44b?auto=format&fit=crop&w=900&q=80",
+      "desc": "Macramé Wall Hanging Kit",
+      "price": 329,
+      "rating": 3.5,
+      "category":"craft"
+    },
+    {
+      "id": 23,
+      "img": "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=900&q=80",
+      "desc": "Watercolor Landscape Starter Set",
+      "price": 615,
+      "rating": 4.5,
+      "category":"art"
+    },
+    {
+      "id": 24,
+      "img": "https://images.unsplash.com/photo-1460661411761-c3af7d3f4e37?auto=format&fit=crop&w=900&q=80",
+      "desc": "Handmade Beaded Jewelry Tray",
+      "price": 275,
+      "rating": 3.5,
+      "category":"craft"
+    },
+    {
+      "id": 25,
+      "img": "https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?auto=format&fit=crop&w=900&q=80",
+      "desc": "Block-Printed Cotton Tote",
+      "price": 389,
+      "rating": 2.5,
+      "category":"craft"
+    },
+    {
+      "id": 26,
+      "img": "https://images.unsplash.com/photo-1459411552884-841db9b3cc2a?auto=format&fit=crop&w=900&q=80",
+      "desc": "Pressed Flower Greeting Cards",
+      "price": 199,
+      "rating": 4.5,
+      "category":"art"
+    },
+    {
+      "id": 27,
+      "img": "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&w=900&q=80",
+      "desc": "Abstract Canvas Mini Prints",
+      "price": 745,
+      "rating": 3.5,
+      "category":"art"
+    },
+    {
+      "id": 28,
+      "img": "https://images.unsplash.com/photo-1541961017774-22349e4a1262?auto=format&fit=crop&w=900&q=80",
+      "desc": "Clay Pottery Wheel Experience Kit",
+      "price": 1120,
+      "rating": 4.5,
+      "category":"craft"
+    },
+    {
+      "id": 29,
+      "img": "https://images.unsplash.com/photo-1482160549825-59d1b23cb208?auto=format&fit=crop&w=900&q=80",
+      "desc": "Embroidery Hoop Floral Art",
+      "price": 455,
+      "rating": 2.5,
+      "category":"art"
+    },
+    {
+      "id": 30,
+      "img": "https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?auto=format&fit=crop&w=900&q=80",
+      "desc": "Hand-Bound Journal with Recycled Paper",
+      "price": 349,
+      "rating": 3.5,
       "category":"craft"
     }
   ]

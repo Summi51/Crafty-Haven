@@ -53,7 +53,7 @@ const orderSchema = new mongoose.Schema(
       enum: ["pending", "paid", "refund_requested", "refunded"],
       default: "pending",
     },
-    paymentMethod: { type: String, default: "razorpay" },
+    paymentMethod: { type: String, enum: ["razorpay", "cod"], default: "razorpay" },
     razorpayOrderId: { type: String, default: "" },
     razorpayPaymentId: { type: String, default: "" },
     razorpaySignature: { type: String, default: "" },
